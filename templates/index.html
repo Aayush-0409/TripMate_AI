@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TripMate AI — Smart Travel Planner</title>
+    <meta name="description" content="Plan your perfect trip with TripMate AI. Get flights, hotels, and full day-by-day itineraries powered by multi-agent intelligence." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+    <!-- Animated mesh background -->
+    <div class="bg-mesh" aria-hidden="true">
+        <div class="mesh-gradient mesh-1"></div>
+        <div class="mesh-gradient mesh-2"></div>
+        <div class="mesh-gradient mesh-3"></div>
+        <div class="mesh-gradient mesh-4"></div>
+        <div class="noise-overlay"></div>
+    </div>
+
+    <section class="auth-screen" id="auth-screen" aria-label="TripMate account access">
+        <div class="auth-card">
+            <div class="auth-brand">
+                <div class="auth-logo">✈</div>
+                <div><h1>TripMate<span>AI</span></h1><p>Your journey starts here</p></div>
+            </div>
+            <div class="auth-tabs" role="tablist" aria-label="Account access">
+                <button class="auth-tab active" id="show-login" type="button">Sign in</button>
+                <button class="auth-tab" id="show-register" type="button">Create account</button>
+            </div>
+            <form id="login-form" class="auth-form" autocomplete="on">
+                <h2>Welcome back</h2>
+                <p class="auth-subtitle">Sign in to continue planning your trips.</p>
+                <label for="login-email">Email address</label>
+                <input id="login-email" name="email" type="email" autocomplete="username" maxlength="254" required />
+                <label for="login-password">Password</label>
+                <input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="128" required />
+                <button class="auth-submit" type="submit">Sign in</button>
+            </form>
+            <form id="register-form" class="auth-form" autocomplete="on" hidden>
+                <h2>Create your account</h2>
+                <p class="auth-subtitle">Your saved travel conversations will belong to your account.</p>
+                <label for="register-name">Full name</label>
+                <input id="register-name" name="full_name" type="text" autocomplete="name" minlength="2" maxlength="80" required />
+                <label for="register-email">Email address</label>
+                <input id="register-email" name="email" type="email" autocomplete="email" maxlength="254" required />
+                <label for="register-password">Password</label>
+                <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required />
+                <small>Use at least 12 characters.</small>
+                <button class="auth-submit" type="submit">Create account</button>
+            </form>
+            <p class="auth-message" id="auth-message" role="alert" aria-live="polite"></p>
+            <p class="auth-security">🔒 Passwords are securely hashed. Your session is protected.</p>
+        </div>
+    </section>
+
+    <div class="app-shell">
+        <!-- Header -->
+        <header class="app-header" id="app-header">
+            <div class="header-inner">
+                <div class="logo-group">
+                    <div class="logo-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+                        </svg>
+                    </div>
+                    <div class="logo-info">
+                        <h1 class="logo-text">TripMate<span class="logo-accent">AI</span></h1>
+                        <p class="logo-tagline">Multi-Agent Travel Planner</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="icon-btn" id="new-chat-btn" aria-label="New conversation" title="New conversation">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 5v14M5 12h14"/>
+                        </svg>
+                    </button>
+                    <span class="current-user" id="current-user"></span>
+                    <button class="nav-action-btn" id="flight-booking-btn" type="button">Flights</button>
+                    <button class="nav-action-btn" id="flight-bookings-btn" type="button">Flight Bookings</button>
+                    <button class="nav-action-btn" id="my-trips-btn" type="button">My Trips</button>
+                    <button class="nav-action-btn" id="profile-btn" type="button">Profile</button>
+                    <button class="logout-btn" id="logout-btn" type="button">Sign out</button>
+                    <div class="header-badge">
+                        <span class="status-dot"></span>
+                        <span class="status-text">Online</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content" id="main-content">
+            <!-- Welcome Screen -->
+            <section class="welcome-screen" id="welcome-screen">
+                <div class="welcome-inner">
+                    <!-- Animated icon -->
+                    <div class="welcome-icon-wrap">
+                        <div class="welcome-icon-ring"></div>
+                        <div class="welcome-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <h2 class="welcome-title">Where will your next<br/><span class="gradient-text">adventure</span> take you?</h2>
+                    <p class="welcome-subtitle">I'll find the best flights, hotels, and craft a perfect day-by-day itinerary — all in one go.</p>
+
+                    <!-- Feature pills -->
+                    <div class="feature-row">
+                        <div class="feature-pill">
+                            <span class="feature-icon">✈️</span>
+                            <span>Live Flights</span>
+                        </div>
+                        <div class="feature-pill">
+                            <span class="feature-icon">🏨</span>
+                            <span>Top Hotels</span>
+                        </div>
+                        <div class="feature-pill">
+                            <span class="feature-icon">📅</span>
+                            <span>Itineraries</span>
+                        </div>
+                        <div class="feature-pill">
+                            <span class="feature-icon">💰</span>
+                            <span>Budget Plans</span>
+                        </div>
+                    </div>
+
+                    <!-- Suggestion cards -->
+                    <div class="suggestion-grid" id="suggestion-grid">
+                        <button class="suggestion-card" data-query="Plan a 5-day trip to Tokyo from Delhi including flights and hotels">
+                            <span class="card-emoji">🗼</span>
+                            <div class="card-text">
+                                <span class="card-title">Tokyo Adventure</span>
+                                <span class="card-desc">5 days from Delhi</span>
+                            </div>
+                            <span class="card-arrow">→</span>
+                        </button>
+                        <button class="suggestion-card" data-query="Plan a beach vacation to Bali for 7 days with budget hotels">
+                            <span class="card-emoji">🏖️</span>
+                            <div class="card-text">
+                                <span class="card-title">Bali Beach Escape</span>
+                                <span class="card-desc">7 days, budget-friendly</span>
+                            </div>
+                            <span class="card-arrow">→</span>
+                        </button>
+                        <button class="suggestion-card" data-query="Plan a 7-day Europe tour covering Paris and Rome from Mumbai">
+                            <span class="card-emoji">🏰</span>
+                            <div class="card-text">
+                                <span class="card-title">Paris & Rome Tour</span>
+                                <span class="card-desc">7-day Europe adventure</span>
+                            </div>
+                            <span class="card-arrow">→</span>
+                        </button>
+                        <button class="suggestion-card" data-query="Plan a weekend trip to Goa with flights and beachside hotels">
+                            <span class="card-emoji">🌴</span>
+                            <div class="card-text">
+                                <span class="card-title">Goa Weekend</span>
+                                <span class="card-desc">Quick beach getaway</span>
+                            </div>
+                            <span class="card-arrow">→</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Chat Messages Area -->
+            <div class="chat-area" id="chat-area">
+                <!-- Messages are dynamically inserted here -->
+            </div>
+        </main>
+
+        <!-- Input Bar -->
+        <footer class="input-bar" id="input-bar">
+            <form class="input-form" id="travel-form" autocomplete="off">
+                <div class="input-row">
+                    <div class="input-field">
+                        <input
+                            type="text"
+                            id="user-input"
+                            class="message-input"
+                            placeholder="Describe your dream trip..."
+                            required
+                            maxlength="500"
+                        />
+                        <span class="char-count" id="char-count">0/500</span>
+                    </div>
+                    <button type="submit" class="send-btn" id="send-btn" aria-label="Send message">
+                        <svg class="send-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                        <div class="send-loader" hidden>
+                            <div class="spinner"></div>
+                        </div>
+                    </button>
+                </div>
+                <div class="input-footer">
+                    <div class="powered-by">
+                        <span class="powered-dot"></span>
+                        Powered by LangGraph &bull; Groq LLM &bull; Duffel &bull; AviationStack &bull; Tavily
+                    </div>
+                </div>
+            </form>
+        </footer>
+    </div>
+
+    <dialog class="feature-dialog flight-dialog" id="flight-dialog">
+        <div class="dialog-head">
+            <div><h2>✈ Flight Search & Booking</h2><p>Powered by Duffel API</p></div>
+            <button class="dialog-close" data-close="flight-dialog" aria-label="Close">×</button>
+        </div>
+        <form id="flight-search-form" class="flight-form">
+            <div class="flight-form-grid">
+                <label>From (IATA code)<input id="flight-origin" maxlength="3" minlength="3" placeholder="AMD" value="AMD" required /></label>
+                <label>To (IATA code)<input id="flight-destination" maxlength="3" minlength="3" placeholder="DEL" required /></label>
+                <label>Departure date<input id="flight-departure" type="date" required /></label>
+                <label>Return date (optional)<input id="flight-return" type="date" /></label>
+                <label>Adults (1–9)<input id="flight-adults" type="number" min="1" max="9" value="1" required /></label>
+                <label>Currency<input id="flight-currency" maxlength="3" value="INR" required /></label>
+            </div>
+            <button class="auth-submit" type="submit">Search flights</button>
+        </form>
+        <p id="flight-message" class="dialog-muted" aria-live="polite"></p>
+        <div id="flight-results" class="flight-results"></div>
+        <form id="flight-passenger-form" class="flight-form" hidden>
+            <h3>Passenger details</h3>
+            <p id="flight-quote-summary" class="dialog-muted"></p>
+            <div id="passenger-fields"></div>
+            <button class="auth-submit" type="submit">Create test booking</button>
+        </form>
+        <div id="flight-booking-confirmation" class="flight-confirmation" hidden></div>
+    </dialog>
+
+    <dialog class="feature-dialog" id="flight-history-dialog">
+        <div class="dialog-head"><div><h2>Flight Bookings</h2><p>Your Duffel flight orders</p></div><button class="dialog-close" data-close="flight-history-dialog" aria-label="Close">×</button></div>
+        <div id="flight-booking-list" class="trips-list"><p class="dialog-muted">Loading bookings…</p></div>
+    </dialog>
+
+    <dialog class="feature-dialog" id="trips-dialog">
+        <div class="dialog-head"><div><h2>My Trips</h2><p>Your saved travel plans</p></div><button class="dialog-close" data-close="trips-dialog" aria-label="Close">×</button></div>
+        <div id="trips-list" class="trips-list"><p class="dialog-muted">Loading saved trips…</p></div>
+    </dialog>
+    <dialog class="feature-dialog" id="profile-dialog">
+        <div class="dialog-head"><div><h2>Your Profile</h2><p>Manage your account details</p></div><button class="dialog-close" data-close="profile-dialog" aria-label="Close">×</button></div>
+        <form id="profile-form" class="profile-form">
+            <label for="profile-name">Full name</label>
+            <input id="profile-name" name="full_name" minlength="2" maxlength="80" required />
+            <label for="profile-email">Email</label>
+            <input id="profile-email" type="email" disabled />
+            <p id="profile-message" class="dialog-muted" aria-live="polite"></p>
+            <button class="auth-submit" type="submit">Save changes</button>
+        </form>
+    </dialog>
+
+    <!-- Error toast -->
+    <div class="toast" id="error-toast" role="alert"></div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
