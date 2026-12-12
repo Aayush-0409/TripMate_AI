@@ -49,18 +49,18 @@ The workflow consists of four main agents:
 
 ### Workflow Diagram
 
-\`\`\`mermaid
+mermaid
 flowchart TD
     A[User Travel Request] --> B[Flight Agent]
     B --> C[Hotel Agent]
     C --> D[Itinerary Agent]
     D --> E[Final Agent]
     E --> F[Complete Travel Plan]
-\`\`\`
+
 
 ## 📂 Project Structure
 
-\`\`\`text
+
 TripMate_AI/
 │
 ├── app.py                 # FastAPI application and API routes
@@ -80,7 +80,7 @@ TripMate_AI/
 ├── requirements.txt       # Python dependencies
 ├── .gitignore
 └── LICENSE
-\`\`\`
+
 
 ## ⚙️ Installation and Setup
 
